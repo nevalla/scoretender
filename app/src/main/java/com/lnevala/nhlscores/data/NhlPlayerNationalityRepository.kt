@@ -18,7 +18,7 @@ class NhlPlayerNationalityRepository(private val api: NhlStatsApi) : PlayerNatio
     }
 
     private suspend fun fetch(nationalityCode: String): Set<Long> = coroutineScope {
-        val filter = "nationalityCode=\"$nationalityCode\""
+        val filter = NhlStatsApi.nationalityFilter(nationalityCode)
         val skaters = async { allBios("skater", filter) }
         val goalies = async { allBios("goalie", filter) }
         (skaters.await() + goalies.await()).mapTo(HashSet()) { it.playerId }

@@ -15,7 +15,15 @@ class NhlPlayerNationalityRepositoryTest {
         var goalies = listOf(3L)
         var cap = NhlStatsApi.PAGE_SIZE
 
-        override suspend fun bios(position: String, filter: String, start: Int, limit: Int, sort: String): PlayerBiosDto {
+        override suspend fun bios(
+            position: String,
+            filter: String,
+            start: Int,
+            limit: Int,
+            sort: String,
+            isAggregate: Boolean,
+            isGame: Boolean,
+        ): PlayerBiosDto {
             requests += position to filter
             if (failing) error("offline")
             val ids = if (position == "skater") skaters else goalies
@@ -31,8 +39,16 @@ class NhlPlayerNationalityRepositoryTest {
     fun `combines skaters and goalies of the nationality`() = runBlocking {
         assertEquals(setOf(1L, 2L, 3L), repository.playerIds("FIN"))
         assertEquals(
-            setOf("skater" to "nationalityCode=\"FIN\"", "goalie" to "nationalityCode=\"FIN\""),
+            setOf("skater" to NhlStatsApi.nationalityFilter("FIN"), "goalie" to NhlStatsApi.nationalityFilter("FIN")),
             api.requests.toSet(),
+        )
+    }
+
+    @Test
+    fun `nationality filter keeps the order the API insists on`() {
+        assertEquals(
+            "gameTypeId=2 and nationalityCode=\"FIN\" and seasonId<=20992100 and seasonId>=19171918",
+            NhlStatsApi.nationalityFilter("FIN"),
         )
     }
 
